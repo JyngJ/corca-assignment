@@ -41,7 +41,7 @@ npm run build      # dist/ — 정적 배포용 (서버 불필요)
 | [speech-spec.md](docs/speech-spec.md) | 발화 2채널 명세 |
 | [demo-scenario.md](docs/demo-scenario.md) | 시연 대본 = 수용 기준 |
 | [golden-rules.md](docs/golden-rules.md) | 사용자 관점 검증 체크리스트 |
-| [making-of.md](docs/making-of.md) | 제작 기록 (제출물 2) |
+| /log (배포 페이지) | 기획 의도·제작 과정 기록 (제출물 2) — `public/log/content.md` |
 
 ## 검증 상태
 
