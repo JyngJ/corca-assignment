@@ -1,0 +1,116 @@
+/* 토큰 — design-system.md Part A. 라이트 기본, 다크/고대비/강제색상 대응 */
+:root {
+  --ui-bg: #ffffff;
+  --ui-panel: #f5f5f4;
+  --ui-border: #e7e5e4;
+  --ui-text: #1c1917;
+  --ui-text-muted: #57534e;
+  --ui-accent: #0072b2;
+  --ui-accent-contrast: #ffffff;
+  --focus-inner: #ffffff;
+  --focus-outer: #1c1917;
+
+  --diag-error: #d55e00;
+  --diag-warning: #f0e442;
+  --diag-hint: #56b4e9;
+
+  --brand-cream: #faf3e7;
+  --brand-espresso: #3e2723;
+  --brand-caramel: #c68b4e;
+  --brand-leaf: #4e6e58;
+  --brand-white: #ffffff;
+
+  --ui-scale: 1;
+  --focus-ring-width: 2px;
+  --font-size-base: calc(14px * var(--ui-scale));
+
+  color-scheme: light;
+}
+
+[data-theme="dark"] {
+  --ui-bg: #1c1917;
+  --ui-panel: #292524;
+  --ui-border: #44403c;
+  --ui-text: #fafaf9;
+  --ui-text-muted: #a8a29e;
+  --ui-accent: #56b4e9;
+  --ui-accent-contrast: #1c1917;
+  --focus-inner: #1c1917;
+  --focus-outer: #fafaf9;
+  color-scheme: dark;
+}
+
+@media (prefers-color-scheme: dark) {
+  [data-theme="system"] {
+    --ui-bg: #1c1917;
+    --ui-panel: #292524;
+    --ui-border: #44403c;
+    --ui-text: #fafaf9;
+    --ui-text-muted: #a8a29e;
+    --ui-accent: #56b4e9;
+    --ui-accent-contrast: #1c1917;
+    --focus-inner: #1c1917;
+    --focus-outer: #fafaf9;
+    color-scheme: dark;
+  }
+}
+
+/* 고대비 (인앱 토글) */
+[data-contrast="high"] {
+  --ui-border: #57534e;
+  --ui-text-muted: #44403c;
+}
+[data-theme="dark"][data-contrast="high"],
+[data-theme="system"][data-contrast="high"] {
+  --ui-text-muted: #d6d3d1;
+}
+
+* { box-sizing: border-box; }
+
+html, body, #root { height: 100%; margin: 0; }
+
+body {
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  font-size: var(--font-size-base);
+}
+
+/* 2색 포커스 링 — 어떤 배경에서도 가시 */
+:focus { outline: none; }
+:focus-visible {
+  outline: var(--focus-ring-width) solid var(--focus-outer);
+  outline-offset: 1px;
+  box-shadow: 0 0 0 var(--focus-ring-width) var(--focus-inner);
+}
+
+/* forced-colors: 시스템 색으로 매핑, 모양·텍스트가 의미 전달 */
+@media (forced-colors: active) {
+  :focus-visible {
+    outline: 3px solid Highlight;
+    box-shadow: none;
+  }
+  .badge { forced-color-adjust: auto; }
+}
+
+@media (prefers-reduced-motion: reduce), (prefers-reduced-motion: no-preference) {
+  [data-motion="reduce"] *, [data-motion="reduce"] *::before, [data-motion="reduce"] *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0; border: 0;
+  clip: rect(0 0 0 0);
+  overflow: hidden;
+  white-space: nowrap;
+}

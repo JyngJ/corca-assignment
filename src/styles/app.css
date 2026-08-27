@@ -1,0 +1,453 @@
+/* 앱 레이아웃 — Figma 관습: 툴바/좌트리/중앙/우속성/하단 Problems. 400% reflow 대응 */
+.app-shell {
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  height: 100%;
+  overflow: hidden;
+}
+
+.app-main {
+  display: flex;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.panel {
+  background: var(--ui-panel);
+  border-right: 1px solid var(--ui-border);
+  overflow: auto;
+  flex-shrink: 0;
+}
+.panel-left { width: clamp(180px, 22vw, 320px); }
+.panel-right { width: clamp(200px, 24vw, 340px); border-right: none; border-left: 1px solid var(--ui-border); }
+
+.center-view {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  background: var(--ui-bg);
+}
+
+/* WCAG 1.4.10 reflow: 좁은 뷰포트(=400% 줌)에서 패널 세로 적층 */
+@media (max-width: 640px) {
+  .app-main { flex-direction: column; }
+  .panel-left, .panel-right {
+    width: 100%;
+    max-height: 30vh;
+    border-right: none;
+    border-bottom: 1px solid var(--ui-border);
+  }
+  .panel-right { border-left: none; }
+}
+
+/* ── 툴바 ── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 10px;
+  background: var(--ui-panel);
+  border-bottom: 1px solid var(--ui-border);
+  flex-wrap: wrap;
+}
+.toolbar .spacer { flex: 1; }
+.toolbar-group { display: flex; gap: 2px; align-items: center; }
+
+button, select, input, textarea {
+  font: inherit;
+  color: var(--ui-text);
+}
+.btn {
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 6px;
+  padding: 4px 10px;
+  cursor: pointer;
+}
+.btn:hover { border-color: var(--ui-text-muted); }
+.btn[aria-pressed="true"], .btn.active {
+  background: var(--ui-accent);
+  color: var(--ui-accent-contrast);
+  border-color: var(--ui-accent);
+}
+.btn-primary {
+  background: var(--ui-accent);
+  color: var(--ui-accent-contrast);
+  border-color: var(--ui-accent);
+}
+.btn:disabled { opacity: 0.5; cursor: default; }
+
+/* ── 트리 ── */
+.tree {
+  list-style: none;
+  margin: 0;
+  padding: 4px;
+}
+.tree ul {
+  list-style: none;
+  margin: 0 0 0 10px;
+  padding: 0 0 0 10px;
+  border-left: 1px solid var(--ui-border); /* 중첩 구조 가이드 선 */
+}
+.tree-item-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: default;
+  min-height: 32px;
+  font-size: 1.07rem;
+}
+.row-prefix { color: var(--ui-text-muted); font-weight: 600; }
+.row-tag {
+  font-size: 0.78em;
+  color: var(--ui-accent);
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  padding: 0 4px;
+  flex-shrink: 0;
+}
+.tree-item-row[data-selected="true"] .row-tag { color: inherit; background: transparent; }
+.tree-item-row[data-selected="true"] .row-prefix { color: inherit; opacity: 0.8; }
+.row-content { }
+.row-badges { margin-left: auto; display: inline-flex; gap: 4px; flex-shrink: 0; }
+.tree-item-row[data-selected="true"] {
+  background: var(--ui-accent);
+  color: var(--ui-accent-contrast);
+}
+@media (forced-colors: active) {
+  .tree-item-row[data-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+.tree-item-row .twisty {
+  width: 14px;
+  text-align: center;
+  color: var(--ui-text-muted);
+  flex-shrink: 0;
+}
+.tree-item-row[data-selected="true"] .twisty { color: inherit; }
+.tree-item-label {
+  white-space: normal;       /* 긴 내용 줄바꿈 */
+  overflow-wrap: anywhere;
+  min-width: 0;
+  flex: 1;
+}
+.row-placeholder {
+  color: var(--ui-text-muted);
+  font-style: italic;
+}
+.tree-item-row[data-selected="true"] .row-placeholder { color: inherit; opacity: 0.85; }
+.tree-empty-hint {
+  padding: 12px;
+  color: var(--ui-text-muted);
+}
+
+/* ── 진단 배지: 색+모양+텍스트 3중 부호화 ── */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.85em;
+  flex-shrink: 0;
+}
+.badge svg { display: block; }
+
+/* ── 인라인 편집 ── */
+.inline-edit {
+  width: 100%;
+  border: 1px solid var(--ui-accent);
+  border-radius: 4px;
+  padding: 4px 6px;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  resize: none;
+  overflow: hidden;
+  line-height: 1.4;
+  font: inherit;
+}
+
+/* ── 삽입 메뉴 (트리거 옆 팝오버 — G2-4) ── */
+.insert-menu {
+  position: absolute;
+  z-index: 40;
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.18);
+  min-width: 260px;
+  max-height: 50vh;
+  overflow: auto;
+  padding: 6px;
+}
+.insert-menu .group-label {
+  font-size: 0.8em;
+  color: var(--ui-text-muted);
+  padding: 6px 8px 2px;
+}
+.insert-menu [role="option"] {
+  padding: 5px 8px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.insert-menu [role="option"][aria-selected="true"] {
+  background: var(--ui-accent);
+  color: var(--ui-accent-contrast);
+}
+@media (forced-colors: active) {
+  .insert-menu [role="option"][aria-selected="true"] {
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+.insert-menu input {
+  width: 100%;
+  margin-bottom: 6px;
+  padding: 4px 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  background: var(--ui-bg);
+}
+
+/* ── 우측 속성 패널 ── */
+.props-panel { padding: 10px; display: flex; flex-direction: column; gap: 10px; }
+.props-panel h2 { font-size: 1em; margin: 0; }
+.props-field { display: flex; flex-direction: column; gap: 3px; }
+.props-field label { font-size: 0.85em; color: var(--ui-text-muted); }
+.props-field input, .props-field select, .props-field textarea {
+  padding: 4px 6px;
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  background: var(--ui-bg);
+}
+.swatch-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+.swatch {
+  width: 16px; height: 16px;
+  border: 1px solid var(--ui-border);
+  border-radius: 3px;
+  display: inline-block;
+  flex-shrink: 0;
+}
+.contrast-note { font-size: 0.9em; }
+
+/* ── Problems 패널 ── */
+.problems-panel {
+  border-top: 1px solid var(--ui-border);
+  background: var(--ui-panel);
+  max-height: 32vh;
+  display: flex;
+  flex-direction: column;
+}
+.problems-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 10px;
+}
+.problems-list {
+  overflow: auto;
+  margin: 0;
+  padding: 0 6px 6px;
+  list-style: none;
+}
+.problems-list li { border-radius: 4px; }
+.problem-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  text-align: left;
+  background: none;
+  border: none;
+  padding: 4px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+.problem-row:hover { background: var(--ui-bg); }
+.problem-row-wrap { display: flex; align-items: center; gap: 6px; }
+.problem-row-wrap > .problem-row { flex: 1; }
+.problem-row-wrap > .btn { flex-shrink: 0; white-space: nowrap; }
+
+/* ── 다이얼로그 ── */
+dialog.app-dialog {
+  border: 1px solid var(--ui-border);
+  border-radius: 10px;
+  background: var(--ui-bg);
+  color: var(--ui-text);
+  padding: 16px;
+  max-width: 480px;
+  width: calc(100% - 32px);
+}
+dialog.app-dialog::backdrop { background: rgba(0,0,0,0.35); }
+.dialog-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 12px; }
+.form-grid { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── 홈 화면 파일 카드 (피그마 홈) ── */
+.home-card {
+  display: flex; flex-direction: column; gap: 8px;
+  width: 240px; text-align: left;
+  background: var(--ui-panel); border: 1px solid var(--ui-border); border-radius: 12px;
+  padding: 12px; cursor: pointer;
+}
+.home-card:hover { border-color: var(--ui-accent); }
+.home-card-thumb {
+  display: flex; flex-direction: column;
+  height: 110px; border-radius: 8px; overflow: hidden; border: 1px solid var(--ui-border);
+}
+.home-card-thumb > span {
+  flex: 1; display: flex; align-items: center; justify-content: center;
+  font-size: 0.75em; font-weight: 600;
+}
+.home-card-thumb-empty {
+  align-items: center; justify-content: center;
+  font-size: 2em; color: var(--ui-text-muted); background: var(--ui-bg);
+}
+.home-card-title { font-weight: 700; }
+.home-card-meta { font-size: 0.8em; color: var(--ui-text-muted); line-height: 1.5; }
+
+/* ── 페이지 목록 ── */
+.page-list { padding: 8px; border-bottom: 1px solid var(--ui-border); }
+.page-list ul { list-style: none; margin: 4px 0 0; padding: 0; }
+.page-item {
+  width: 100%; text-align: left;
+  background: none; border: none; border-radius: 6px;
+  padding: 5px 8px; cursor: pointer;
+}
+.page-item:hover { background: var(--ui-bg); }
+.page-item[data-current="true"] {
+  background: var(--ui-accent);
+  color: var(--ui-accent-contrast);
+  font-weight: 600;
+}
+.page-empty-dot { font-size: 0.8em; opacity: 0.75; }
+
+/* ── Structure 하단 단축키 힌트 (반투명, 장식 — 발화는 ? 키가 담당) ── */
+.shortcut-hints {
+  margin-top: 32px;
+  padding: 16px;
+  opacity: 0.45;
+  font-size: 0.85em;
+  color: var(--ui-text-muted);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 4px 24px;
+}
+.shortcut-hints kbd {
+  font-family: inherit;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 4px;
+  padding: 0 5px;
+  margin-right: 6px;
+}
+
+/* 세그먼트 뷰 전환 (Structure | Dual | Canvas) */
+.toolbar-group.segmented {
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-radius: 999px;
+  padding: 3px;
+  gap: 0;
+}
+.toolbar-group.segmented .btn {
+  border: 1px solid transparent;
+  background: transparent;
+  border-radius: 999px;
+  padding: 3px 14px;
+}
+.toolbar-group.segmented .btn[aria-pressed="true"] {
+  background: var(--ui-bg);
+  border-color: var(--ui-text);
+  color: var(--ui-text);
+  font-weight: 600;
+}
+@media (forced-colors: active) {
+  .toolbar-group.segmented .btn[aria-pressed="true"] {
+    border-color: Highlight;
+    forced-color-adjust: none;
+    background: Highlight;
+    color: HighlightText;
+  }
+}
+
+/* 선택 항목 진단 콜아웃 — 행 바로 아래 툴팁형 (작업 지점 근처 인라인, G2-2) */
+.diag-callout {
+  margin: 2px 0 6px 20px;
+  padding: 8px 10px;
+  background: var(--ui-panel);
+  border: 1px solid var(--ui-border);
+  border-left-width: 4px;
+  border-radius: 0 8px 8px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 0.92rem;
+}
+.diag-callout-error { border-left-color: var(--diag-error); }
+.diag-callout-warning { border-left-color: var(--diag-warning); }
+.diag-callout-hint { border-left-color: var(--diag-hint); }
+.diag-callout-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;           /* 좁은 폭: 버튼이 다음 줄로 */
+}
+.diag-callout-row > span { min-width: 140px; }
+.diag-callout-row .btn { flex-shrink: 0; white-space: nowrap; }
+@media (forced-colors: active) {
+  .diag-callout { border-left-color: CanvasText; }
+}
+
+/* ── 홈 화면 (피그마 홈 레이아웃) ── */
+.home-shell {
+  display: flex;
+  height: 100%;
+  overflow: hidden;
+}
+.home-sidebar {
+  width: clamp(200px, 20vw, 280px);
+  background: var(--ui-panel);
+  border-right: 1px solid var(--ui-border);
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  overflow: auto;
+}
+.home-user { display: flex; align-items: center; gap: 8px; }
+.home-avatar {
+  width: 26px; height: 26px; border-radius: 50%;
+  background: var(--ui-accent); color: var(--ui-accent-contrast);
+  display: inline-flex; align-items: center; justify-content: center;
+  font-weight: 700; flex-shrink: 0;
+}
+.home-sidebar input[type="search"] {
+  padding: 6px 10px;
+  border: 1px solid var(--ui-border);
+  border-radius: 8px;
+  background: var(--ui-bg);
+}
+.home-sidebar ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 2px; }
+.home-nav-item {
+  width: 100%; text-align: left;
+  background: none; border: none; border-radius: 6px;
+  padding: 6px 10px; cursor: pointer;
+}
+.home-nav-item:hover { background: var(--ui-bg); }
+.home-sidebar-bottom { margin-top: auto; }
+.home-main {
+  flex: 1;
+  min-width: 0;
+  overflow: auto;
+  padding: 16px 24px;
+}
+.home-topbar { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+.home-grid { display: flex; flex-wrap: wrap; gap: 16px; }
+@media (max-width: 640px) {
+  .home-shell { flex-direction: column; }
+  .home-sidebar { width: 100%; border-right: none; border-bottom: 1px solid var(--ui-border); }
+  .home-sidebar-bottom { margin-top: 0; }
+}
