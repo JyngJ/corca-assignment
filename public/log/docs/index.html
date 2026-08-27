@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>제작 문서 — 접근성 하이브리드 디자인 툴</title>
+<meta name="description" content="기획·구현에 사용한 문서 세트 원문 열람" />
+<style>
+  :root {
+    --bg: #ffffff; --panel: #f5f5f4; --border: #e7e5e4;
+    --text: #1c1917; --muted: #57534e; --accent: #0072b2;
+    --focus-inner: #ffffff; --focus-outer: #1c1917;
+    color-scheme: light;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1c1917; --panel: #292524; --border: #44403c;
+      --text: #fafaf9; --muted: #a8a29e; --accent: #56b4e9;
+      --focus-inner: #1c1917; --focus-outer: #fafaf9;
+      color-scheme: dark;
+    }
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  body {
+    margin: 0; background: var(--bg); color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.9; font-size: 16px;
+  }
+  :focus { outline: none; }
+  :focus-visible {
+    outline: 2px solid var(--focus-outer); outline-offset: 1px;
+    box-shadow: 0 0 0 2px var(--focus-inner);
+  }
+  .skip-link {
+    position: absolute; left: 8px; top: -48px;
+    background: var(--accent); color: var(--bg);
+    padding: 8px 14px; border-radius: 8px; z-index: 100; transition: top 0.15s;
+  }
+  .skip-link:focus { top: 8px; }
+
+  .page-header {
+    border-bottom: 1px solid var(--border); background: var(--panel);
+    padding: 10px 20px; display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  }
+  .page-header a { color: var(--accent); text-decoration: none; }
+  .page-header a:hover { text-decoration: underline; }
+
+  .layout {
+    display: grid; grid-template-columns: 240px minmax(0, 720px);
+    gap: 48px; justify-content: center; padding: 32px 20px 96px;
+  }
+  .doc-nav {
+    position: sticky; top: 24px; align-self: start;
+    max-height: calc(100vh - 48px); overflow: auto;
+    font-size: 0.85rem; border-right: 1px solid var(--border); padding-right: 14px;
+  }
+  .doc-nav h2 { font-size: 0.8rem; color: var(--muted); margin: 0 0 8px; }
+  .doc-nav ol { list-style: none; margin: 0; padding: 0; }
+  .doc-nav li { margin: 2px 0; }
+  .doc-nav a {
+    display: block; padding: 4px 8px; border-radius: 6px;
+    color: var(--muted); text-decoration: none; border-left: 2px solid transparent;
+  }
+  .doc-nav a:hover { color: var(--text); background: var(--panel); }
+  .doc-nav a[aria-current="page"] {
+    color: var(--accent); font-weight: 700;
+    border-left-color: var(--accent); background: var(--panel);
+  }
+  @media (forced-colors: active) {
+    .doc-nav a[aria-current="page"] { border-left-color: Highlight; color: LinkText; }
+  }
+
+  article h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 16px; }
+  article h2 { font-size: 1.25rem; margin: 36px 0 12px; padding-top: 14px; border-top: 1px solid var(--border); }
+  article h3 { font-size: 1.05rem; margin: 24px 0 8px; }
+  article p { margin: 16px 0; }
+  article ul, article ol { padding-left: 24px; margin: 18px 0; }
+  article li { margin: 14px 0; }
+  article li > ul { margin: 8px 0; }
+  article strong { font-weight: 700; }
+  article a { color: var(--accent); }
+  article blockquote {
+    margin: 16px 0; padding: 12px 18px;
+    border-left: 3px solid var(--accent); background: var(--panel);
+    border-radius: 0 8px 8px 0;
+  }
+  article blockquote p { margin: 6px 0; }
+  article table { border-collapse: collapse; margin: 16px 0; width: 100%; }
+  article th, article td {
+    border: 1px solid var(--border); padding: 8px 12px;
+    text-align: left; vertical-align: top; line-height: 1.7;
+  }
+  article th { background: var(--panel); }
+  article hr { border: none; border-top: 1px solid var(--border); margin: 36px 0; }
+  article code {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 4px; padding: 1px 5px; font-size: 0.9em;
+  }
+  article pre {
+    background: var(--panel); border: 1px solid var(--border);
+    border-radius: 8px; padding: 14px 16px; overflow-x: auto; line-height: 1.6;
+  }
+  article pre code { background: none; border: none; padding: 0; }
+
+  @media (max-width: 900px) {
+    .layout { grid-template-columns: minmax(0, 1fr); gap: 0; }
+    .doc-nav {
+      position: static; max-height: none; border-right: none;
+      border: 1px solid var(--border); border-radius: 10px;
+      padding: 12px 14px; margin-bottom: 16px; background: var(--panel);
+    }
+  }
+  pre.fallback { white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<a class="skip-link" href="#content">본문으로 건너뛰기</a>
+
+<header class="page-header">
+  <a href="../index.html">← 제작 기록으로 돌아가기</a>
+  <span aria-hidden="true" style="color: var(--muted)">·</span>
+  <span style="color: var(--muted)">제작 문서 원문</span>
+</header>
+
+<div class="layout">
+  <nav class="doc-nav" aria-label="문서 목록">
+    <h2 id="docnav-heading">문서 세트</h2>
+    <ol id="doc-list" aria-labelledby="docnav-heading"></ol>
+  </nav>
+
+  <main id="content">
+    <article id="doc" aria-busy="true">
+      <p>문서를 불러오는 중…</p>
+    </article>
+  </main>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/marked@12/marked.min.js"></script>
+<script>
+(async function () {
+  // 허용 문서 화이트리스트 (파일명 → 표시명)
+  const DOCS = [
+    ["prd.md", "PRD"],
+    ["design-tool-spec.md", "인터랙션 스펙 (기획 정리)"],
+    ["data-model.md", "데이터 모델"],
+    ["design-system.md", "디자인 시스템 명세"],
+    ["design-system.json", "디자인 시스템 JSON"],
+    ["ai-interface.md", "AI 인터페이스 명세"],
+    ["speech-spec.md", "발화 명세"],
+    ["demo-scenario.md", "시연 대본"],
+    ["golden-rules.md", "황금율 체크리스트"],
+    ["claude-code-prompt.md", "Claude Code 시작 프롬프트"],
+  ];
+  const byName = new Map(DOCS);
+
+  const params = new URLSearchParams(location.search);
+  const requested = params.get("file");
+  const file = byName.has(requested) ? requested : "golden-rules.md";
+
+  // 좌측 문서 목록
+  const list = document.getElementById("doc-list");
+  for (const [name, label] of DOCS) {
+    const li = document.createElement("li");
+    const a = document.createElement("a");
+    a.href = "?file=" + encodeURIComponent(name);
+    a.textContent = label;
+    if (name === file) a.setAttribute("aria-current", "page");
+    li.appendChild(a);
+    list.appendChild(li);
+  }
+
+  const doc = document.getElementById("doc");
+  document.title = byName.get(file) + " — 제작 문서";
+
+  try {
+    const res = await fetch("./" + file);
+    if (!res.ok) throw new Error(res.status);
+    const text = await res.text();
+
+    if (file.endsWith(".json") || typeof marked === "undefined") {
+      doc.innerHTML = "";
+      const pre = document.createElement("pre");
+      pre.className = "fallback";
+      pre.textContent = text;
+      doc.appendChild(pre);
+    } else {
+      doc.innerHTML = marked.parse(text);
+    }
+  } catch (e) {
+    doc.innerHTML = "";
+    const p = document.createElement("p");
+    p.textContent = "문서를 불러오지 못했습니다 (" + file + ").";
+    doc.appendChild(p);
+  }
+  doc.setAttribute("aria-busy", "false");
+})();
+</script>
+</body>
+</html>

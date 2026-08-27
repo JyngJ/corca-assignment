@@ -1,0 +1,123 @@
+{
+  "$schema": "internal://design-system/v1",
+  "name": "Warm Grounds (demo cafe DS)",
+  "uiPalette": {
+    "light": {
+      "bg": "#FFFFFF", "panel": "#F5F5F4", "border": "#E7E5E4",
+      "text": "#1C1917", "textMuted": "#57534E", "accent": "#0072B2",
+      "focusRingInner": "#FFFFFF", "focusRingOuter": "#1C1917"
+    },
+    "dark": {
+      "bg": "#1C1917", "panel": "#292524", "border": "#44403C",
+      "text": "#FAFAF9", "textMuted": "#A8A29E", "accent": "#56B4E9",
+      "focusRingInner": "#1C1917", "focusRingOuter": "#FAFAF9"
+    },
+    "diagnostics": {
+      "error":   { "color": "#D55E00", "shape": "octagon",  "icon": "x",        "label": "오류" },
+      "warning": { "color": "#F0E442", "shape": "triangle", "icon": "exclaim",  "label": "경고" },
+      "hint":    { "color": "#56B4E9", "shape": "circle",   "icon": "bulb",     "label": "제안" }
+    }
+  },
+  "brandTokens": {
+    "cream":    "#FAF3E7",
+    "espresso": "#3E2723",
+    "caramel":  "#C68B4E",
+    "leaf":     "#4E6E58",
+    "white":    "#FFFFFF"
+  },
+  "allowedColorPairs": [
+    { "fg": "espresso", "bg": "cream" },
+    { "fg": "white",    "bg": "espresso" },
+    { "fg": "white",    "bg": "leaf" },
+    { "fg": "espresso", "bg": "caramel" },
+    { "fg": "espresso", "bg": "white" }
+  ],
+  "components": [
+    {
+      "id": "hero-banner",
+      "spokenName": "히어로 배너",
+      "htmlRole": "header",
+      "slots": [
+        { "id": "title",   "spokenName": "제목",       "kind": "heading", "level": 1, "required": true },
+        { "id": "intro",   "spokenName": "소개 문단",   "kind": "paragraph", "required": true },
+        { "id": "cta",     "spokenName": "CTA 버튼",   "kind": "button", "required": false },
+        { "id": "bgImage", "spokenName": "배경 이미지", "kind": "image", "required": false, "altRequired": true }
+      ],
+      "variants": ["text-only", "image-right", "image-bg"],
+      "allowedColorPairs": [["espresso","cream"], ["white","espresso"]],
+      "speechPattern": "히어로 배너. 제목 {title}. 슬롯 {filled}개 채워짐, {total}개 중."
+    },
+    {
+      "id": "menu-card-list",
+      "spokenName": "메뉴 카드 목록",
+      "htmlRole": "section",
+      "labelRequired": true,
+      "slots": [
+        { "id": "heading", "spokenName": "섹션 제목", "kind": "heading", "level": 2, "required": true },
+        { "id": "cards", "spokenName": "메뉴 카드", "kind": "repeat", "min": 1, "max": 6,
+          "itemSlots": [
+            { "id": "photo", "spokenName": "메뉴 사진", "kind": "image", "required": true, "altRequired": true },
+            { "id": "name",  "spokenName": "메뉴 이름", "kind": "heading", "level": 3, "required": true },
+            { "id": "price", "spokenName": "가격",     "kind": "paragraph", "required": true }
+          ]
+        }
+      ],
+      "variants": ["grid-3", "grid-2", "list-vertical"],
+      "allowedColorPairs": [["espresso","cream"], ["espresso","white"]],
+      "speechPattern": "메뉴 카드 목록 '{heading}'. 카드 {n}개."
+    },
+    {
+      "id": "info-section",
+      "spokenName": "매장 안내",
+      "htmlRole": "section",
+      "labelRequired": true,
+      "slots": [
+        { "id": "heading", "spokenName": "섹션 제목", "kind": "heading", "level": 2, "required": true },
+        { "id": "address", "spokenName": "주소",     "kind": "paragraph", "required": true },
+        { "id": "hours",   "spokenName": "영업시간", "kind": "paragraph", "required": true },
+        { "id": "map",     "spokenName": "지도 이미지", "kind": "image", "required": false, "altRequired": true }
+      ],
+      "variants": ["map-right", "stacked"],
+      "allowedColorPairs": [["espresso","cream"]],
+      "speechPattern": "매장 안내 '{heading}'."
+    },
+    {
+      "id": "cta-banner",
+      "spokenName": "방문 유도 배너",
+      "htmlRole": "aside",
+      "slots": [
+        { "id": "message", "spokenName": "문구", "kind": "paragraph", "required": true },
+        { "id": "button",  "spokenName": "버튼", "kind": "button", "required": true }
+      ],
+      "variants": ["full-width", "boxed"],
+      "allowedColorPairs": [["white","espresso"], ["white","leaf"]],
+      "speechPattern": "방문 유도 배너. 문구 {message}."
+    },
+    {
+      "id": "footer",
+      "spokenName": "푸터",
+      "htmlRole": "footer",
+      "slots": [
+        { "id": "contact",  "spokenName": "연락처", "kind": "paragraph", "required": true },
+        { "id": "snsLinks", "spokenName": "SNS 링크", "kind": "repeat", "min": 0, "max": 4,
+          "itemSlots": [
+            { "id": "name", "spokenName": "이름", "kind": "text", "required": true },
+            { "id": "url",  "spokenName": "주소", "kind": "url",  "required": true }
+          ]
+        }
+      ],
+      "variants": ["single-row", "stacked"],
+      "allowedColorPairs": [["white","espresso"]],
+      "speechPattern": "푸터. SNS 링크 {n}개."
+    }
+  ],
+  "genericElements": [
+    { "kind": "heading",   "spokenName": "제목",   "params": { "level": [1,2,3,4,5,6] } },
+    { "kind": "paragraph", "spokenName": "문단" },
+    { "kind": "image",     "spokenName": "이미지", "altRequired": true },
+    { "kind": "button",    "spokenName": "버튼" },
+    { "kind": "link",      "spokenName": "링크" },
+    { "kind": "list",      "spokenName": "목록" },
+    { "kind": "group",     "spokenName": "그룹", "params": { "as": ["section", "nav", "aside", "div"], "labelRequiredFor": ["section", "nav", "aside"] } }
+  ]
+}
